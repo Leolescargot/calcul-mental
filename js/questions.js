@@ -29,7 +29,8 @@ export const PARCOURS = {
     operations: [
       { id: "add-sous", nom: "Addition et soustraction" },
       { id: "multiplication", nom: "Multiplication" },
-      { id: "division", nom: "Division" }
+      { id: "division", nom: "Division" },
+      { id: "double-moitie", nom: "Double et moitié" }
     ],
     niveaux: { 1: "Niveau Rusty +", 2: "Niveau Nuage gris ++", 3: "Niveau Étoile de Feu +++" },
     // Pour Loupinette, 3 × 7 et 7 × 3 comptent comme la même question.
@@ -58,12 +59,15 @@ export const BORNES = {
     facile: {
       "add-sous": { min: 1, max: 59 },
       multiplication: { tableMin: 2, tableMax: 10, multMin: 0, multMax: 10 },
-      division: { diviseurMin: 2, diviseurMax: 10, quotientMin: 0, quotientMax: 10, avecReste: false }
+      division: { diviseurMin: 2, diviseurMax: 10, quotientMin: 0, quotientMax: 10, avecReste: false },
+      "double-moitie": { moitieMin: 2, moitieMax: 60, doubleMin: 1, doubleMax: 30 }
     },
     difficile: {
       "add-sous": { min: 1, max: 199 },
       multiplication: { tableMin: 2, tableMax: 15, multMin: 0, multMax: 10 },
-      division: { diviseurMin: 2, diviseurMax: 15, quotientMin: 1, quotientMax: 9, avecReste: true }
+      division: { diviseurMin: 2, diviseurMax: 15, quotientMin: 1, quotientMax: 9, avecReste: true },
+      // Double d'un nombre à deux chiffres, moitié d'un nombre pair de 20 à 200.
+      "double-moitie": { moitieMin: 20, moitieMax: 200, doubleMin: 10, doubleMax: 99 }
     }
   }
 };

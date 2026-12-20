@@ -27,12 +27,14 @@ const SPEC = {
     facile: {
       "add-sous": { min: 1, max: 59 },
       multiplication: { tableMin: 2, tableMax: 10, multMin: 0, multMax: 10 },
-      division: { diviseurMin: 2, diviseurMax: 10, quotientMin: 0, quotientMax: 10, avecReste: false }
+      division: { diviseurMin: 2, diviseurMax: 10, quotientMin: 0, quotientMax: 10, avecReste: false },
+      "double-moitie": { moitieMin: 2, moitieMax: 60, doubleMin: 1, doubleMax: 30 }
     },
     difficile: {
       "add-sous": { min: 1, max: 199 },
       multiplication: { tableMin: 2, tableMax: 15, multMin: 0, multMax: 10 },
-      division: { diviseurMin: 2, diviseurMax: 15, quotientMin: 1, quotientMax: 9, avecReste: true }
+      division: { diviseurMin: 2, diviseurMax: 15, quotientMin: 1, quotientMax: 9, avecReste: true },
+      "double-moitie": { moitieMin: 20, moitieMax: 200, doubleMin: 10, doubleMax: 99 }
     }
   }
 };
@@ -41,8 +43,8 @@ const SPEC = {
 const MAX_ATTENDU = {
   bidou: { 1: { addition: 38, soustraction: 18, multiplication: 40, "double-moitie": 18 },
            2: { addition: 98, soustraction: 98, multiplication: 60, "double-moitie": 38 } },
-  loupinette: { 1: { "add-sous": 118, multiplication: 100, division: 10 },
-                2: { "add-sous": 398, multiplication: 150, division: 9 } }
+  loupinette: { 1: { "add-sous": 118, multiplication: 100, division: 10, "double-moitie": 60 },
+                2: { "add-sous": 398, multiplication: 150, division: 9, "double-moitie": 198 } }
 };
 MAX_ATTENDU.bidou[3] = MAX_ATTENDU.bidou[2];
 MAX_ATTENDU.loupinette[3] = MAX_ATTENDU.loupinette[2];
@@ -132,7 +134,7 @@ function erreurPropositions(q) {
 }
 
 test("Combinaisons et plus grands résultats conformes au cahier des charges", () => {
-  egal(combinaisons().length, 21, "nombre de combinaisons");
+  egal(combinaisons().length, 24, "nombre de combinaisons");
   for (const c of combinaisons()) egal(resultatMax(c.parcours, c.niveau, c.operation), MAX_ATTENDU[c.parcours][c.niveau][c.operation], nomCombi(c));
 });
 

@@ -3,7 +3,7 @@
 Application web pour faire travailler le calcul mental aux enfants, en parties de 60 secondes :
 
 - **Bidou** (CE1-CE2) : addition, soustraction, multiplication, double et moitié ;
-- **Loupinette** (CM1-CM2) : addition et soustraction, multiplication, division.
+- **Loupinette** (CM1-CM2) : addition et soustraction, multiplication, division, double et moitié.
 
 Trois niveaux par parcours : facile (4 propositions), difficile (8 propositions), très difficile (pavé numérique). Meilleurs scores enregistrés sur l'appareil. Aucun compte, aucun serveur, aucune publicité : l'app fonctionne sans Internet une fois installée.
 
@@ -61,7 +61,7 @@ Les tests utilisent le moteur JavaScript déjà présent sur macOS : **aucune in
 ./tests/lancer-tests.sh
 ```
 
-Ils vérifient notamment, sur **10 000 tirages pour chacune des 21 combinaisons** (parcours, niveau, opération), que chaque calcul respecte les bornes prévues, que la réponse attendue est juste et que les propositions sont correctes (toutes différentes, entières, positives ou nulles, bonne réponse présente une seule fois et placée au hasard). Ils vérifient aussi les règles de sélection, de partie et de scores, et que tous les fichiers de l'app sont bien mis en cache pour le hors ligne.
+Ils vérifient notamment, sur **10 000 tirages pour chacune des 24 combinaisons** (parcours, niveau, opération), que chaque calcul respecte les bornes prévues, que la réponse attendue est juste et que les propositions sont correctes (toutes différentes, entières, positives ou nulles, bonne réponse présente une seule fois et placée au hasard). Ils vérifient aussi les règles de sélection, de partie et de scores, et que tous les fichiers de l'app sont bien mis en cache pour le hors ligne.
 
 Vérification réelle du hors ligne et des mises à jour, avec Firefox sans fenêtre (si Firefox est installé) :
 

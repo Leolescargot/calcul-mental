@@ -1,7 +1,7 @@
 /* Calcul mental : service worker.
    Met en cache tous les fichiers de l'app à l'installation, puis sert le cache en priorité.
    À CHAQUE MODIFICATION DE L'APP, AUGMENTEZ VERSION DE 1 : c'est ce qui déclenche la mise à jour. */
-const VERSION = 1;
+const VERSION = 2;
 const PREFIXE = "calcul-mental-v";
 const CACHE = PREFIXE + VERSION;
 

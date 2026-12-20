@@ -35,7 +35,7 @@ test("Opérations : choix multiple, sélection et désélection", () => {
 test("« Tout en même temps » : tout sélectionner, tout désélectionner, synchronisation", () => {
   let e = choisirParcours(ETAT_VIDE, "loupinette");
   e = basculerTout(e);
-  egal(liste(e.operations), "add-sous,multiplication,division", "tout sélectionné");
+  egal(liste(e.operations), "add-sous,multiplication,division,double-moitie", "tout sélectionné");
   verifier(toutActif(e), "Tout devrait être actif");
   e = basculerOperation(e, "division");
   verifier(!toutActif(e), "Tout devrait se désactiver quand on retire une opération");
