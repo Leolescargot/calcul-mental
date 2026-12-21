@@ -61,7 +61,7 @@ Adresse : https://leolescargot.github.io/calcul-mental/
 | 5.2 | « Nouveau record ! » s'affiche avec le rang quand le score entre dans le top 10. | ☐ | ☐ |
 | 5.3 | « Rejouer » relance avec les mêmes choix ; « Menu » ramène à l'accueil. | ☐ | ☐ |
 | 5.4 | Les meilleurs scores affichent rang, score et date (JJ/MM/AAAA), un tableau par niveau. | ☐ | ☐ |
-| 5.5 | « Effacer les scores » demande une confirmation **dans l'app** ; « Annuler » ne change rien ; « Oui, tout effacer » vide les 6 tableaux. | ☐ | ☐ |
+| 5.5 | « Effacer les scores » affiche, **dans l'app**, « Veux-tu réellement remettre à zéro le tableau des scores ? » ; « Non » ne change rien ; « Oui » vide les 6 tableaux. | ☐ | ☐ |
 | 5.6 | Les scores de l'app installée **n'apparaissent pas** dans Safari (stockages séparés, c'est normal). | ☐ | ☐ |
 
 ## 6. Mise à jour (lors de la prochaine version publiée)
