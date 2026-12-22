@@ -9,7 +9,7 @@ const NB = 10;
 afficher("# Exemples de questions");
 afficher("");
 afficher("10 exemples tirés au hasard pour chaque parcours, niveau et opération. La bonne réponse est **en gras**.");
-afficher("Les niveaux 2 et 3 ont les mêmes bornes ; au niveau 3, l'enfant tape sa réponse sur le pavé numérique.");
+afficher("Les niveaux 2 et 3 ont les mêmes bornes ; au niveau 3, la réponse se tape sur le pavé numérique. Papa n'a que ce niveau (Niveau Ganon).");
 
 let parcoursCourant = null;
 for (const c of combinaisons()) {
@@ -27,7 +27,7 @@ for (const c of combinaisons()) {
     const calcul = q.texte + (q.consigne ? " *(" + q.consigne + ")*" : "");
     const droite = q.propositions
       ? q.propositions.map((x) => (x === q.reponse ? "**" + x + "**" : String(x))).join(" · ")
-      : "**" + q.reponse + "**";
+      : "**" + String(q.reponse).replace("-", "\u2212") + "**";
     afficher("| " + i + " | " + calcul + " | " + droite + " |");
     prec = q;
   }
