@@ -35,6 +35,21 @@ export const PARCOURS = {
     niveaux: { 1: "Niveau Rusty +", 2: "Niveau Nuage gris ++", 3: "Niveau Étoile de Feu +++" },
     // Pour Loupinette, 3 × 7 et 7 × 3 comptent comme la même question.
     multiplicationOrdonnee: false
+  },
+  papa: {
+    nom: "Papa",
+    // Pour un adulte : un seul niveau, très difficile (pavé numérique). Pas d'étape 2 :
+    // les 4 familles de calculs sont toujours toutes tirées, avec la même probabilité.
+    adulte: true,
+    operations: [
+      { id: "chaine", nom: "Additions et soustractions en chaîne" },
+      { id: "multiplication", nom: "Multiplications" },
+      { id: "division", nom: "Divisions" },
+      { id: "puissance", nom: "Carrés et cubes" }
+    ],
+    niveaux: { 3: "Niveau Ganon" },
+    // 87 × 96 et 96 × 87 comptent comme la même question.
+    multiplicationOrdonnee: false
   }
 };
 
@@ -69,6 +84,18 @@ export const BORNES = {
       // Double d'un nombre à deux chiffres, moitié d'un nombre pair de 20 à 200.
       "double-moitie": { moitieMin: 20, moitieMax: 200, doubleMin: 10, doubleMax: 99 }
     }
+  },
+  /* Papa : chaque nombre est tiré en deux temps, d'abord son nombre de chiffres
+     (même chance pour chaque longueur possible), puis sa valeur (voir tirerParChiffres). */
+  papa: {
+    difficile: {
+      // 3 ou 4 nombres de 1 à 999, signes + ou − au hasard, calcul de gauche à droite.
+      chaine: { termesMin: 3, termesMax: 4, min: 1, max: 999 },
+      multiplication: { facteurMin: 2, facteurMax: 99 },
+      // Dividende de ce diviseur à 999 : le quotient vaut au moins 1 ; le reste peut être nul.
+      division: { diviseurMin: 2, diviseurMax: 99, dividendeMax: 999 },
+      puissance: { carreMin: 1, carreMax: 25, cubeMin: 1, cubeMax: 12 }
+    }
   }
 };
 
@@ -77,7 +104,9 @@ export const BORNES = {
 export const GARDER_SOUSTRACTION_NULLE = 0.1;
 
 export const CONSIGNE_QUOTIENT = "Donne seulement le quotient.";
-export const REPONSE_MAX = 999; // 3 chiffres au maximum (pavé numérique)
+export const REPONSE_MAX = 999; // 3 chiffres au maximum (pavé numérique des enfants)
+export const CARRE = "\u00b2";  // ²
+export const CUBE = "\u00b3";   // ³
 
 /* ---------- Outils ---------- */
 
@@ -104,10 +133,32 @@ export function bornes(parcours, niveau, operation) {
   return b[operation];
 }
 
+/* Niveaux proposés par un parcours (1, 2, 3 pour les enfants ; 3 seul pour Papa). */
+export function niveauxDe(parcours) {
+  return PARCOURS[parcours] ? Object.keys(PARCOURS[parcours].niveaux).map(Number) : [];
+}
+
+/* Tire un entier de [min, max] en choisissant d'abord son nombre de chiffres,
+   avec la même chance pour chaque longueur possible, puis sa valeur. */
+export function tirerParChiffres(rng, min, max) {
+  const longueurs = [];
+  for (let k = String(min).length; k <= String(max).length; k++) longueurs.push(k);
+  const k = longueurs[entier(rng, 0, longueurs.length - 1)];
+  return entier(rng, Math.max(min, Math.pow(10, k - 1)), Math.min(max, Math.pow(10, k) - 1));
+}
+
 /* Plus grand résultat possible pour une opération à un niveau
    (sert de borne aux fausses réponses du niveau facile). */
 export function resultatMax(parcours, niveau, operation) {
   const b = bornes(parcours, niveau, operation);
+  if (PARCOURS[parcours].adulte) {
+    switch (operation) {
+      case "chaine": return b.termesMax * b.max;
+      case "multiplication": return b.facteurMax * b.facteurMax;
+      case "division": return Math.floor(b.dividendeMax / b.diviseurMin);
+      case "puissance": return Math.max(b.carreMax * b.carreMax, b.cubeMax * b.cubeMax * b.cubeMax);
+    }
+  }
   switch (operation) {
     case "addition":
     case "add-sous":
@@ -128,7 +179,7 @@ export function resultatMax(parcours, niveau, operation) {
 export function combinaisons() {
   const out = [];
   for (const p of Object.keys(PARCOURS)) {
-    for (const n of NIVEAUX) {
+    for (const n of niveauxDe(p)) {
       for (const op of PARCOURS[p].operations) out.push({ parcours: p, niveau: n, operation: op.id });
     }
   }
@@ -163,10 +214,54 @@ function tirerSoustraction(b, rng) {
   return calculSoustraction(x, y);
 }
 
+/* Calculs de Papa. */
+function tirerCalculPapa(operation, b, rng) {
+  switch (operation) {
+    case "chaine": {
+      const nb = entier(rng, b.termesMin, b.termesMax);
+      const termes = [tirerParChiffres(rng, b.min, b.max)];
+      const signes = [];
+      let texte = String(termes[0]), resultat = termes[0];
+      for (let i = 1; i < nb; i++) {
+        const n = tirerParChiffres(rng, b.min, b.max);
+        const plus = rng() < 0.5;
+        termes.push(n);
+        signes.push(plus ? "+" : "-");
+        texte += (plus ? " + " : " " + MOINS + " ") + n;
+        resultat += plus ? n : -n; // de gauche à droite
+      }
+      return { variante: "chaine", termes, signes, texte, reponse: resultat };
+    }
+    case "multiplication": {
+      const a = tirerParChiffres(rng, b.facteurMin, b.facteurMax);
+      const c = tirerParChiffres(rng, b.facteurMin, b.facteurMax);
+      return { variante: "multiplication", termes: [a, c], texte: a + " " + FOIS + " " + c,
+               reponse: a * c, table: a, multiplicateur: c };
+    }
+    case "division": {
+      const diviseur = tirerParChiffres(rng, b.diviseurMin, b.diviseurMax);
+      const dividende = tirerParChiffres(rng, diviseur, b.dividendeMax);
+      const quotient = Math.floor(dividende / diviseur);
+      return { variante: "division", termes: [dividende, diviseur], texte: dividende + " " + DIVISE + " " + diviseur,
+               reponse: quotient, diviseur, quotient, reste: dividende - diviseur * quotient, consigne: CONSIGNE_QUOTIENT };
+    }
+    case "puissance":
+      if (rng() < 0.5) {
+        const n = entier(rng, b.carreMin, b.carreMax);
+        return { variante: "carre", termes: [n], texte: n + CARRE, reponse: n * n };
+      } else {
+        const n = entier(rng, b.cubeMin, b.cubeMax);
+        return { variante: "cube", termes: [n], texte: n + CUBE, reponse: n * n * n };
+      }
+  }
+  throw new Error("Opération inconnue : " + operation);
+}
+
 function tirerCalcul(parcours, niveau, operation, rng) {
   const b = bornes(parcours, niveau, operation);
   let c;
-  switch (operation) {
+  if (PARCOURS[parcours].adulte) c = tirerCalculPapa(operation, b, rng);
+  else switch (operation) {
     case "addition":
       c = calculAddition(entier(rng, b.min, b.max), entier(rng, b.min, b.max));
       break;
@@ -222,6 +317,7 @@ function cleDe(c) {
   if (c.variante === "multiplication" && !PARCOURS[c.parcours].multiplicationOrdonnee) {
     t = t.slice().sort((x, y) => x - y);
   }
+  if (c.variante === "chaine") return "chaine:" + t.map((n, i) => (i ? c.signes[i - 1] : "") + n).join(":");
   return c.variante + ":" + t.join(":");
 }
 
@@ -308,7 +404,7 @@ export function genererPropositions(q, rng = Math.random) {
 export function genererQuestion(config, precedente = null, rng = Math.random) {
   const { parcours, niveau, operations } = config;
   if (!PARCOURS[parcours]) throw new Error("Parcours inconnu : " + parcours);
-  if (!NIVEAUX.includes(niveau)) throw new Error("Niveau inconnu : " + niveau);
+  if (!niveauxDe(parcours).includes(niveau)) throw new Error("Niveau inconnu pour ce parcours : " + niveau);
   if (!operations || operations.length === 0) throw new Error("Aucune opération choisie");
   const clePrecedente = precedente ? precedente.cle : null;
   let q;

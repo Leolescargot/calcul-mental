@@ -1,9 +1,9 @@
 /* Calcul mental : interface (écrans, partie, meilleurs scores). */
-import { PARCOURS, genererQuestion, estJuste } from "./questions.js";
+import { PARCOURS, MOINS, genererQuestion, estJuste, niveauxDe } from "./questions.js";
 import * as Sel from "./selection.js";
 import {
-  DUREE_RETOUR_MS, nouveauScore, secondesRestantes, estTerminee, enAlerte,
-  ajouterChiffre, effacerChiffre, peutValider
+  DUREE_RETOUR_MS, reglesDe, nouveauScore, secondesRestantes, estTerminee, enAlerte,
+  ajouterChiffre, effacerChiffre, basculerSigne, peutValider, valeurSaisie
 } from "./partie.js";
 import { cleTableau, nettoyerTableaux, tableauxVides, ajouterScore, formaterDate, rangEnToutesLettres } from "./scores.js";
 
@@ -55,7 +55,15 @@ function el(balise, attributs, texte) {
 function appliquerTheme(parcours) {
   document.body.classList.toggle("theme-bidou", parcours === "bidou");
   document.body.classList.toggle("theme-loupinette", parcours === "loupinette");
+  document.body.classList.toggle("theme-papa", parcours === "papa");
 }
+
+/* Nombre affiché avec le vrai signe moins (−) : seul Papa peut avoir des nombres négatifs. */
+function nombre(n) {
+  return String(n).replace("-", MOINS);
+}
+
+const estAdulte = (parcours) => !!(parcours && PARCOURS[parcours].adulte);
 
 function afficherEcran(nom) {
   for (const n of ["accueil", "jeu", "fin", "scores"]) $("ecran-" + n).hidden = n !== nom;
@@ -78,7 +86,7 @@ function construireEtape2() {
     ops.appendChild(el("button", { type: "button", class: "btn choix", "data-operation": o.id, "aria-pressed": "false" }, o.nom));
   }
   ops.appendChild(el("button", { type: "button", class: "btn choix operation-tout", "data-operation": "tout", "aria-pressed": "false" }, "Tout en même temps"));
-  for (const n of [1, 2, 3]) {
+  for (const n of niveauxDe(p)) {
     niv.appendChild(el("button", { type: "button", class: "btn choix", "data-niveau": String(n), "aria-pressed": "false" }, PARCOURS[p].niveaux[n]));
   }
 }
@@ -89,7 +97,7 @@ function majAccueil() {
     b.setAttribute("aria-pressed", String(b.dataset.parcours === selection.parcours));
   }
   if (operationsConstruitesPour !== selection.parcours) construireEtape2();
-  $("etape-2").hidden = !selection.parcours;
+  $("etape-2").hidden = !selection.parcours || estAdulte(selection.parcours); // pas d'étape 2 pour Papa
   const tout = Sel.toutActif(selection);
   for (const b of $("choix-operations").querySelectorAll("[data-operation]")) {
     const id = b.dataset.operation;
@@ -103,6 +111,7 @@ function majAccueil() {
   $("aide-commencer").textContent = !selection.parcours ? "Choisis d'abord ton parcours."
     : selection.operations.length === 0 ? "Choisis au moins une opération."
     : selection.niveau === null ? "Choisis ton niveau."
+    : estAdulte(selection.parcours) ? "Niveau Ganon : 2 minutes, tous les calculs mélangés."
     : "";
   ecrire(CLE_CHOIX, selection);
 }
@@ -114,14 +123,23 @@ function changerSelection(nouvelle) {
 
 /* ---------- Partie ---------- */
 
+/* Chaînes de Papa : chaque signe reste collé au nombre qui le suit
+   (un retour à la ligne ne peut se faire qu'avant un signe). */
+function texteSansCoupure(q) {
+  return q.variante === "chaine" ? q.texte.replace(/ ([+\u2212]) /g, " $1\u00a0") : q.texte;
+}
+
 function texteCalcul(q) {
-  return q.variante === "double" || q.variante === "moitie" ? q.texte : q.texte + " = ?";
+  if (q.variante === "double" || q.variante === "moitie") return q.texte;
+  if (q.variante === "chaine") return texteSansCoupure(q) + "\u00a0= ?";
+  return q.texte + " = ?";
 }
 
 function demarrerPartie(config) {
   derniereConfig = { parcours: config.parcours, niveau: config.niveau, operations: config.operations.slice() };
   partie = {
     config: derniereConfig,
+    regles: reglesDe(config.parcours),
     debut: Date.now(),
     score: 0,
     bonnes: 0,
@@ -134,6 +152,9 @@ function demarrerPartie(config) {
     retour: null
   };
   appliquerTheme(config.parcours);
+  const moins = partie.regles.signeMoins;
+  $("touche-moins").hidden = !moins;
+  $("pave").classList.toggle("avec-moins", moins);
   majScore();
   cacherRetour();
   afficherEcran("jeu");
@@ -151,7 +172,8 @@ function questionSuivante() {
   const texte = texteCalcul(q);
   const question = $("question");
   question.textContent = texte;
-  question.classList.toggle("longue", texte.length > 10);
+  question.classList.toggle("longue", texte.length > 10 && texte.length <= 16);
+  question.classList.toggle("tres-longue", texte.length > 16);
   $("consigne").hidden = !q.consigne;
   $("consigne").textContent = q.consigne || "";
 
@@ -176,20 +198,20 @@ function questionSuivante() {
 function majSaisie() {
   const s = partie.saisie;
   const saisie = $("saisie");
-  saisie.textContent = s === "" ? "?" : s;
+  saisie.textContent = s === "" ? "?" : nombre(s);
   saisie.classList.toggle("vide", s === "");
-  saisie.setAttribute("aria-label", s === "" ? "Ta réponse : vide" : "Ta réponse : " + s);
+  saisie.setAttribute("aria-label", s === "" ? "Ta réponse : vide" : "Ta réponse : " + nombre(s));
   $("touche-valider").disabled = !peutValider(s);
 }
 
 function majScore() {
   $("score-jeu").innerHTML = "";
-  $("score-jeu").append("Score ", el("strong", null, String(partie ? partie.score : 0)));
+  $("score-jeu").append("Score ", el("strong", null, nombre(partie ? partie.score : 0)));
 }
 
 function majChrono() {
   if (!partie || partie.finie) return;
-  const s = secondesRestantes(partie.debut, Date.now());
+  const s = secondesRestantes(partie.debut, Date.now(), partie.regles.dureeMs);
   const chrono = $("chrono");
   if (chrono.textContent !== String(s)) {
     chrono.textContent = String(s);
@@ -212,15 +234,15 @@ function cacherRetour() {
 
 function repondre(valeur) {
   if (!partie || partie.finie || partie.bloquee) return;
-  if (estTerminee(partie.debut, Date.now())) {
+  if (estTerminee(partie.debut, Date.now(), partie.regles.dureeMs)) {
     terminerPartie();
     return;
   }
   const q = partie.question;
   const juste = estJuste(q, valeur);
-  partie.score = nouveauScore(partie.score, juste);
+  partie.score = nouveauScore(partie.score, juste, partie.regles);
   if (juste) partie.bonnes++;
-  else partie.erreurs.push({ calcul: q.texte, donnee: Number(valeur), attendue: q.reponse });
+  else partie.erreurs.push({ calcul: texteSansCoupure(q), donnee: Number(valeur), attendue: q.reponse });
   partie.bloquee = true; // réponses bloquées pendant la coche ou la croix
   majScore();
   afficherRetour(juste);
@@ -242,7 +264,7 @@ function terminerPartie() {
   // Meilleurs scores
   const tous = lireScores();
   const cle = cleTableau(partie.config.parcours, partie.config.niveau);
-  const r = ajouterScore(tous[cle], partie.score, new Date().toISOString());
+  const r = ajouterScore(tous[cle], partie.score, new Date().toISOString(), partie.regles.scoresNegatifs);
   if (r.rang) {
     tous[cle] = r.tableau;
     ecrire(CLE_SCORES, tous);
@@ -254,7 +276,7 @@ function terminerPartie() {
 
 function afficherFin(rang) {
   const p = partie;
-  $("fin-score").textContent = String(p.score);
+  $("fin-score").textContent = nombre(p.score);
   $("fin-bonnes").textContent = String(p.bonnes);
   $("fin-bonnes-libelle").textContent = p.bonnes > 1 ? "bonnes réponses" : "bonne réponse";
   $("fin-erreurs").textContent = String(p.erreurs.length);
@@ -278,8 +300,8 @@ function afficherFin(rang) {
     for (const e of p.erreurs) {
       const tr = el("tr");
       tr.appendChild(el("td", null, e.calcul));
-      tr.appendChild(el("td", { class: "donnee" }, String(e.donnee)));
-      tr.appendChild(el("td", { class: "attendue" }, String(e.attendue)));
+      tr.appendChild(el("td", { class: "donnee" }, nombre(e.donnee)));
+      tr.appendChild(el("td", { class: "attendue" }, nombre(e.attendue)));
       corps.appendChild(tr);
     }
     liste.appendChild(table);
@@ -304,7 +326,7 @@ function majScores() {
   const tous = lireScores();
   const zone = $("tableaux-scores");
   zone.textContent = "";
-  for (const n of [1, 2, 3]) {
+  for (const n of niveauxDe(ongletScores)) {
     const bloc = el("div", { class: "tableau" });
     bloc.appendChild(el("h2", null, PARCOURS[ongletScores].niveaux[n]));
     const lignes = tous[cleTableau(ongletScores, n)];
@@ -319,7 +341,7 @@ function majScores() {
       lignes.forEach((l, i) => {
         const tr = el("tr");
         tr.appendChild(el("td", null, String(i + 1)));
-        tr.appendChild(el("td", null, String(l.score)));
+        tr.appendChild(el("td", null, nombre(l.score)));
         tr.appendChild(el("td", null, formaterDate(l.date)));
         corps.appendChild(tr);
       });
@@ -388,13 +410,16 @@ $("pave").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
   if (b.dataset.chiffre !== undefined) {
-    partie.saisie = ajouterChiffre(partie.saisie, b.dataset.chiffre);
+    partie.saisie = ajouterChiffre(partie.saisie, b.dataset.chiffre, partie.regles.chiffresMax);
+    majSaisie();
+  } else if (b.id === "touche-moins" && partie.regles.signeMoins) {
+    partie.saisie = basculerSigne(partie.saisie);
     majSaisie();
   } else if (b.id === "touche-effacer") {
     partie.saisie = effacerChiffre(partie.saisie);
     majSaisie();
   } else if (b.id === "touche-valider" && peutValider(partie.saisie)) {
-    repondre(Number(partie.saisie));
+    repondre(valeurSaisie(partie.saisie));
   }
 });
 
@@ -403,14 +428,17 @@ document.addEventListener("keydown", (e) => {
   if (!$("confirmation").hidden && e.key === "Escape") { fermerConfirmation(); return; }
   if (ecranCourant !== "jeu" || !partie || partie.finie || partie.bloquee || $("pave").hidden) return;
   if (/^[0-9]$/.test(e.key)) {
-    partie.saisie = ajouterChiffre(partie.saisie, e.key);
+    partie.saisie = ajouterChiffre(partie.saisie, e.key, partie.regles.chiffresMax);
+    majSaisie();
+  } else if (e.key === "-" && partie.regles.signeMoins) {
+    partie.saisie = basculerSigne(partie.saisie);
     majSaisie();
   } else if (e.key === "Backspace") {
     partie.saisie = effacerChiffre(partie.saisie);
     majSaisie();
   } else if (e.key === "Enter" && peutValider(partie.saisie)) {
     e.preventDefault();
-    repondre(Number(partie.saisie));
+    repondre(valeurSaisie(partie.saisie));
   }
 });
 

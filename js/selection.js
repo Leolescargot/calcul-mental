@@ -1,7 +1,8 @@
 /* Calcul mental : règles de sélection de l'écran d'accueil (module pur).
    Un état de sélection : { parcours: id | null, operations: [ids], niveau: 1 | 2 | 3 | null }.
+   Papa n'a pas d'étape 2 : le choisir sélectionne d'office ses 4 familles et son niveau unique.
    Chaque fonction renvoie un nouvel état sans modifier l'ancien. */
-import { PARCOURS, NIVEAUX } from "./questions.js";
+import { PARCOURS, niveauxDe } from "./questions.js";
 
 export const ETAT_VIDE = Object.freeze({ parcours: null, operations: [], niveau: null });
 
@@ -14,12 +15,13 @@ function idsOperations(parcours) {
 export function choisirParcours(etat, parcours) {
   if (!PARCOURS[parcours]) return etat;
   if (etat.parcours === parcours) return { parcours: null, operations: [], niveau: null };
+  if (PARCOURS[parcours].adulte) return { parcours, operations: idsOperations(parcours), niveau: niveauxDe(parcours)[0] };
   return { parcours, operations: [], niveau: null };
 }
 
 /* Sélectionne ou désélectionne une opération (gardées dans l'ordre du parcours). */
 export function basculerOperation(etat, id) {
-  if (!etat.parcours) return etat;
+  if (!etat.parcours || PARCOURS[etat.parcours].adulte) return etat;
   const toutes = idsOperations(etat.parcours);
   if (!toutes.includes(id)) return etat;
   const choisies = new Set(etat.operations);
@@ -34,12 +36,12 @@ export function toutActif(etat) {
 
 /* Toucher « Tout en même temps » sélectionne tout, ou désélectionne tout s'il était actif. */
 export function basculerTout(etat) {
-  if (!etat.parcours) return etat;
+  if (!etat.parcours || PARCOURS[etat.parcours].adulte) return etat;
   return { ...etat, operations: toutActif(etat) ? [] : idsOperations(etat.parcours) };
 }
 
 export function choisirNiveau(etat, niveau) {
-  if (!etat.parcours || !NIVEAUX.includes(niveau)) return etat;
+  if (!etat.parcours || PARCOURS[etat.parcours].adulte || !niveauxDe(etat.parcours).includes(niveau)) return etat;
   return { ...etat, niveau: etat.niveau === niveau ? null : niveau };
 }
 
@@ -50,11 +52,12 @@ export function peutCommencer(etat) {
 /* Remet d'aplomb un état relu dans le stockage (données anciennes ou abîmées). */
 export function nettoyer(etat) {
   if (!etat || typeof etat !== "object" || !PARCOURS[etat.parcours]) return { ...ETAT_VIDE, operations: [] };
+  if (PARCOURS[etat.parcours].adulte) return choisirParcours(ETAT_VIDE, etat.parcours);
   const toutes = idsOperations(etat.parcours);
   const ops = Array.isArray(etat.operations) ? etat.operations : [];
   return {
     parcours: etat.parcours,
     operations: toutes.filter((x) => ops.includes(x)),
-    niveau: NIVEAUX.includes(etat.niveau) ? etat.niveau : null
+    niveau: niveauxDe(etat.parcours).includes(etat.niveau) ? etat.niveau : null
   };
 }
