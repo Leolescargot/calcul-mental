@@ -48,6 +48,12 @@ const MAX_ATTENDU = {
 };
 MAX_ATTENDU.bidou[3] = MAX_ATTENDU.bidou[2];
 MAX_ATTENDU.loupinette[3] = MAX_ATTENDU.loupinette[2];
+// Papa (testé en détail dans papa.test.js) : 4 × 999, 99 × 99, 999 ÷ 2, 12³.
+MAX_ATTENDU.papa = { 3: { chaine: 3996, multiplication: 9801, division: 499, puissance: 1728 } };
+
+/* Les tests de ce fichier portent sur les parcours des enfants (Bidou et Loupinette). */
+const ENFANTS = ["bidou", "loupinette"];
+const combinaisonsEnfants = () => combinaisons().filter((c) => ENFANTS.includes(c.parcours));
 
 function dans(x, min, max) {
   return Number.isInteger(x) && x >= min && x <= max;
@@ -134,11 +140,12 @@ function erreurPropositions(q) {
 }
 
 test("Combinaisons et plus grands résultats conformes au cahier des charges", () => {
-  egal(combinaisons().length, 24, "nombre de combinaisons");
+  egal(combinaisonsEnfants().length, 24, "nombre de combinaisons des enfants");
+  egal(combinaisons().length, 28, "nombre de combinaisons avec les 4 familles de Papa");
   for (const c of combinaisons()) egal(resultatMax(c.parcours, c.niveau, c.operation), MAX_ATTENDU[c.parcours][c.niveau][c.operation], nomCombi(c));
 });
 
-for (const c of combinaisons()) {
+for (const c of combinaisonsEnfants()) {
   test(nomCombi(c) + " : " + TIRAGES + " tirages", () => {
     const rng = rngGraine(1000 + c.niveau * 100 + c.operation.length + c.parcours.length);
     const config = { parcours: c.parcours, niveau: c.niveau, operations: [c.operation] };
@@ -188,7 +195,7 @@ for (const c of combinaisons()) {
 
 test("« Tout en même temps » : chaque opération a la même probabilité", () => {
   const rng = rngGraine(42);
-  for (const p of Object.keys(PARCOURS)) {
+  for (const p of ENFANTS) {
     const ops = PARCOURS[p].operations.map((o) => o.id);
     for (const n of NIVEAUX) {
       const compte = {};
@@ -236,7 +243,7 @@ test("Multiplication : 3 × 7 puis 7 × 3 possible pour Bidou, jamais pour Loupi
 test("La génération se termine même avec un hasard dégénéré", () => {
   for (const valeur of [0, 0.5, 0.999999]) {
     const rng = () => valeur;
-    for (const c of combinaisons()) {
+    for (const c of combinaisonsEnfants()) {
       let prec = null;
       for (let i = 0; i < 3; i++) {
         const q = genererQuestion({ parcours: c.parcours, niveau: c.niveau, operations: [c.operation] }, prec, rng);

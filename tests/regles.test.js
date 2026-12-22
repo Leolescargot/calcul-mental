@@ -132,12 +132,31 @@ test("Dates JJ/MM/AAAA et rangs en lettres", () => {
   egal(rangEnToutesLettres(3), "3e", "3e");
 });
 
-test("6 tableaux, données abîmées nettoyées", () => {
-  egal(toutesLesCles().length, 6, "6 tableaux");
+test("7 tableaux (6 pour les enfants + Papa), données abîmées nettoyées", () => {
+  egal(toutesLesCles().length, 7, "7 tableaux");
+  verifier(toutesLesCles().includes("papa-3"), "tableau Papa (papa-3)");
   const t = nettoyerTableaux({ "bidou-1": [{ score: 5, date: "2026-01-01T00:00:00.000Z" }, { score: "x" }, null], autre: [] });
   egal(t["bidou-1"].length, 1, "ligne valide gardée");
   egal(t["loupinette-3"].length, 0, "tableau manquant créé");
-  egal(Object.keys(nettoyerTableaux("n'importe quoi")).length, 6, "données illisibles");
+  egal(Object.keys(nettoyerTableaux("n'importe quoi")).length, 7, "données illisibles");
+});
+
+test("Mise à jour : les scores enregistrés au format actuel (6 tableaux) sont conservés", () => {
+  // Données telles qu'elles sont stockées aujourd'hui sur les appareils des enfants.
+  const anciennes = {
+    "bidou-1": [{ score: 42, date: "2026-12-20T10:00:00.000Z" }, { score: 30, date: "2026-12-19T10:00:00.000Z" }],
+    "bidou-2": [{ score: 18, date: "2026-12-18T10:00:00.000Z" }],
+    "bidou-3": [],
+    "loupinette-1": [{ score: 51, date: "2026-12-21T08:30:00.000Z" }],
+    "loupinette-2": [],
+    "loupinette-3": [{ score: 9, date: "2026-12-17T16:45:00.000Z" }, { score: 9, date: "2026-12-18T16:45:00.000Z" }]
+  };
+  const relues = nettoyerTableaux(JSON.parse(JSON.stringify(anciennes)));
+  for (const cle of Object.keys(anciennes)) {
+    egal(JSON.stringify(relues[cle]), JSON.stringify(anciennes[cle]), "tableau " + cle + " conservé à l'identique");
+  }
+  verifier(Array.isArray(relues["papa-3"]) && relues["papa-3"].length === 0, "tableau Papa créé vide");
+  egal(Object.keys(relues).length, 7, "7 tableaux après relecture");
 });
 
 lancer("Règles de sélection, de partie et de scores");
