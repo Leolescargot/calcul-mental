@@ -43,7 +43,7 @@ Adresse : https://leolescargot.github.io/calcul-mental/
 | | Vérification | iPhone | iPad |
 |---|---|---|---|
 | 4.1 | Le chrono est grand, en haut à droite, et passe **en rouge** à 10 secondes. | ☐ | ☐ |
-| 4.2 | Bonne réponse : coche verte, +3 points. Mauvaise : croix rouge, −1 point. Le score ne passe jamais sous 0. | ☐ | ☐ |
+| 4.2 | Bonne réponse : coche verte, +3 points. Mauvaise : croix rouge, −1 point. Pour Bidou et Loupinette, le score ne passe jamais sous 0. | ☐ | ☐ |
 | 4.3 | Pendant la coche ou la croix (une demi-seconde), toucher une autre réponse ne fait rien. | ☐ | ☐ |
 | 4.4 | Niveau très difficile : le **pavé de l'app** s'affiche (pas le clavier de l'iPhone) ; 3 chiffres au maximum ; « Effacer » retire le dernier chiffre ; « Valider » est grisé si la réponse est vide. | ☐ | ☐ |
 | 4.5 | Division au niveau Nuage gris ou Étoile de Feu : « Donne seulement le quotient. » s'affiche sous le calcul. | ☐ | ☐ |
@@ -61,20 +61,35 @@ Adresse : https://leolescargot.github.io/calcul-mental/
 | 5.2 | « Nouveau record ! » s'affiche avec le rang quand le score entre dans le top 10. | ☐ | ☐ |
 | 5.3 | « Rejouer » relance avec les mêmes choix ; « Menu » ramène à l'accueil. | ☐ | ☐ |
 | 5.4 | Les meilleurs scores affichent rang, score et date (JJ/MM/AAAA), un tableau par niveau. | ☐ | ☐ |
-| 5.5 | « Effacer les scores » affiche, **dans l'app**, « Veux-tu réellement remettre à zéro le tableau des scores ? » ; « Non » ne change rien ; « Oui » vide les 6 tableaux. | ☐ | ☐ |
+| 5.5 | « Effacer les scores » affiche, **dans l'app**, « Veux-tu réellement remettre à zéro le tableau des scores ? » ; « Non » ne change rien ; « Oui » vide les 7 tableaux (Bidou, Loupinette et Papa). | ☐ | ☐ |
 | 5.6 | Les scores de l'app installée **n'apparaissent pas** dans Safari (stockages séparés, c'est normal). | ☐ | ☐ |
 
-## 6. Mise à jour (lors de la prochaine version publiée)
+## 6. Parcours Papa (version 4)
 
 | | Vérification | iPhone | iPad |
 |---|---|---|---|
-| 6.1 | Ouvrir l'app avec Internet sur l'écran d'accueil : la nouvelle version s'installe (rechargement rapide), les scores sont conservés. | ☐ | ☐ |
-| 6.2 | Si une partie est en cours au moment de l'ouverture, elle n'est **jamais** interrompue ; la mise à jour se fait au retour au menu. | ☐ | ☐ |
-| 6.3 | Au plus tard au deuxième lancement avec Internet, la nouvelle version est en place. | ☐ | ☐ |
+| 6.1 | **Mise à jour reçue** : ouverte avec Internet, l'app affiche un 3e bouton **Papa** (gris anthracite) sous Bidou et Loupinette. | ☐ | ☐ |
+| 6.2 | **Scores des enfants conservés** : dans « Meilleurs scores », les tableaux de Bidou et de Loupinette sont toujours remplis comme avant la mise à jour. | ☐ | ☐ |
+| 6.3 | Toucher Papa : aucun choix d'opération ni de niveau n'apparaît, « Commencer » est aussitôt actif. | ☐ | ☐ |
+| 6.4 | En partie, le chrono part de **120** et passe en rouge à 10 secondes. | ☐ | ☐ |
+| 6.5 | Le pavé a 5 rangées (`− 0 Effacer` puis Valider) ; « − » ajoute ou retire le signe à tout moment ; « Valider » reste grisé avec un « − » seul ; 4 chiffres au maximum. | ☐ | ☐ |
+| 6.6 | « 999 − 999 + 999 − 999 = ? » (ou une chaîne de 4 nombres à 3 chiffres) reste entièrement lisible en portrait sur iPhone. | ☐ | ☐ |
+| 6.7 | Quelques erreurs exprès : le score passe **sous zéro** (−1, −2…). | ☐ | ☐ |
+| 6.8 | En fin de partie, l'onglet **Papa** des meilleurs scores affiche « Niveau Ganon » avec le score, même négatif. | ☐ | ☐ |
+| 6.9 | Bidou et Loupinette, niveau très difficile : chrono à **60**, pavé **sans** touche « − », score jamais sous 0. | ☐ | ☐ |
+| 6.10 | En **mode avion**, l'app (y compris Papa) s'ouvre et se joue normalement. | ☐ | ☐ |
 
-## 7. Lisibilité
+## 7. Mise à jour (lors de la prochaine version publiée)
 
 | | Vérification | iPhone | iPad |
 |---|---|---|---|
-| 7.1 | Les chiffres sont grands et lisibles à bout de bras, au soleil comme dans une pièce sombre. | ☐ | ☐ |
-| 7.2 | Avec **Réglages → Accessibilité → Mouvement → Réduire les animations** activé, l'app fonctionne de la même façon. | ☐ | ☐ |
+| 7.1 | Ouvrir l'app avec Internet sur l'écran d'accueil : la nouvelle version s'installe (rechargement rapide), les scores sont conservés. | ☐ | ☐ |
+| 7.2 | Si une partie est en cours au moment de l'ouverture, elle n'est **jamais** interrompue ; la mise à jour se fait au retour au menu. | ☐ | ☐ |
+| 7.3 | Au plus tard au deuxième lancement avec Internet, la nouvelle version est en place. | ☐ | ☐ |
+
+## 8. Lisibilité
+
+| | Vérification | iPhone | iPad |
+|---|---|---|---|
+| 8.1 | Les chiffres sont grands et lisibles à bout de bras, au soleil comme dans une pièce sombre. | ☐ | ☐ |
+| 8.2 | Avec **Réglages → Accessibilité → Mouvement → Réduire les animations** activé, l'app fonctionne de la même façon. | ☐ | ☐ |

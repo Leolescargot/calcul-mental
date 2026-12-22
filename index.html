@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Calcul mental</title>
-  <meta name="description" content="Calcul mental pour les enfants du CE1 au CM2.">
+  <meta name="description" content="Calcul mental pour les enfants du CE1 au CM2, et pour Papa.">
   <meta name="theme-color" content="#fffaf0">
   <meta name="format-detection" content="telephone=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -36,6 +36,9 @@
           </button>
           <button type="button" class="btn choix parcours theme-loupinette" data-parcours="loupinette" aria-pressed="false" aria-label="Parcours Loupinette, CM1 et CM2">
             <span class="nom-parcours">Loupinette</span><span class="classe">CM1 · CM2</span>
+          </button>
+          <button type="button" class="btn choix parcours parcours-papa theme-papa" data-parcours="papa" aria-pressed="false" aria-label="Parcours Papa, Niveau Ganon">
+            <span class="nom-parcours">Papa</span><span class="classe">Niveau Ganon</span>
           </button>
         </div>
       </div>
@@ -91,6 +94,7 @@
             <button type="button" class="btn touche" data-chiffre="7">7</button>
             <button type="button" class="btn touche" data-chiffre="8">8</button>
             <button type="button" class="btn touche" data-chiffre="9">9</button>
+            <button type="button" class="btn touche touche-moins" id="touche-moins" aria-label="Changer le signe (plus ou moins)" hidden>−</button>
             <button type="button" class="btn touche touche-effacer" id="touche-effacer" aria-label="Effacer le dernier chiffre">Effacer</button>
             <button type="button" class="btn touche" data-chiffre="0">0</button>
             <button type="button" class="btn touche touche-valider" id="touche-valider" disabled>Valider</button>
@@ -125,6 +129,7 @@
       <div class="grille grille-parcours onglets" id="onglets-scores">
         <button type="button" class="btn choix parcours theme-bidou" data-parcours="bidou" aria-pressed="true">Bidou</button>
         <button type="button" class="btn choix parcours theme-loupinette" data-parcours="loupinette" aria-pressed="false">Loupinette</button>
+        <button type="button" class="btn choix parcours parcours-papa theme-papa" data-parcours="papa" aria-pressed="false">Papa</button>
       </div>
       <div class="tableaux" id="tableaux-scores"></div>
       <div class="pied-scores">
@@ -138,7 +143,7 @@
   <div class="voile" id="confirmation" hidden>
     <div class="dialogue" role="alertdialog" aria-modal="true" aria-labelledby="titre-confirmation" aria-describedby="texte-confirmation">
       <h2 id="titre-confirmation">Veux-tu réellement remettre à zéro le tableau des scores ?</h2>
-      <p id="texte-confirmation">Tous les meilleurs scores de Bidou et de Loupinette seront effacés. On ne pourra pas les récupérer.</p>
+      <p id="texte-confirmation">Tous les meilleurs scores de Bidou, de Loupinette et de Papa seront effacés. On ne pourra pas les récupérer.</p>
       <div class="boutons-dialogue">
         <button type="button" id="btn-annuler-effacer" class="btn btn-secondaire">Non</button>
         <button type="button" id="btn-confirmer-effacer" class="btn btn-danger">Oui</button>
